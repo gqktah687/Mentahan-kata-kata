@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tweet Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            background-color: #1a202c;
+            color: #ffffff;
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .container {
+            background-color: #2d3748;
+            padding: 25px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #4a5568;
+            background-color: #4a5568;
+            color: #ffffff;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn-generate {
+            background-color: #667eea;
+            color: #ffffff;
+        }
+        .btn-reset {
+            background-color: #e53e3e;
+            color: #ffffff;
+        }
+        #tweet-preview-container {
+            display: none; /* Sembunyikan secara default */
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+        }
+        #tweet-preview {
+            background-color: #000000;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .tweet-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .tweet-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .tweet-info h4 {
+            margin: 0;
+            font-weight: 700;
+        }
+        .tweet-info p {
+            margin: 0;
+            color: #8899a6;
+        }
+        .tweet-content {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+        .tweet-stats {
+            display: flex;
+            color: #8899a6;
+            font-size: 0.9em;
+        }
+        .tweet-stats span {
+            margin-right: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Tweet Generator</h2>
+        <form id="tweet-form">
+            <div class="form-group">
+                <label for="profile-url">URL Gambar Profil (opsional)</label>
+                <input type="text" id="profile-url" placeholder="URL gambar profil">
+            </div>
+            <div class="form-group">
+                <label for="display-name">Nama tampilan</label>
+                <input type="text" id="display-name" placeholder="Contoh: Robotika terbaik" required>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Contoh: RoboticsBest (tanpa @)" required>
+            </div>
+            <div class="form-group">
+                <label for="tweet-text">Isi tweet</label>
+                <textarea id="tweet-text" placeholder="Masukkan kata-katamu, contohnya 'Robotika terbaik'" required></textarea>
+            </div>
+            <div class="form-group" style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label for="retweets">Retweets</label>
+                    <input type="number" id="retweets" value="1000">
+                </div>
+                <div style="flex: 1;">
+                    <label for="likes">Likes</label>
+                    <input type="number" id="likes" value="5000">
+                </div>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="btn btn-generate">Generate</button>
+                <button type="button" class="btn btn-reset" id="reset-btn">Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="tweet-preview-container">
+        <div id="tweet-preview">
+            <div class="tweet-header">
+                <img id="preview-avatar" class="tweet-avatar" src="https://abs.twimg.com/sticky/default_profile_images/default_profile_200x200.png" alt="Profile Picture">
+                <div class="tweet-info">
+                    <h4 id="preview-displayname">Nama</h4>
+                    <p id="preview-username">@username</p>
+                </div>
+            </div>
+            <div id="preview-content" class="tweet-content">Isi tweet di sini.</div>
+            <div class="tweet-stats">
+                <span id="preview-retweets">1K Retweets</span>
+                <span id="preview-likes">5K Likes</span>
+            </div>
+        </div>
+        <button id="download-btn" class="btn btn-generate" style="margin-top: 20px;">Download Gambar</button>
+    </div>
+
+    <script>
+        const form = document.getElementById('tweet-form');
+        const profileUrlInput = document.getElementById('profile-url');
+        const displayNameInput = document.getElementById('display-name');
+        const usernameInput = document.getElementById('username');
+        const tweetTextInput = document.getElementById('tweet-text');
+        const retweetsInput = document.getElementById('retweets');
+        const likesInput = document.getElementById('likes');
+        
+        const tweetPreviewContainer = document.getElementById('tweet-preview-container');
+        const tweetPreview = document.getElementById('tweet-preview');
+        const previewAvatar = document.getElementById('preview-avatar');
+        const previewDisplayName = document.getElementById('preview-displayname');
+        const previewUsername = document.getElementById('preview-username');
+        const previewContent = document.getElementById('preview-content');
+        const previewRetweets = document.getElementById('preview-retweets');
+        const previewLikes = document.getElementById('preview-likes');
+        
+        const resetButton = document.getElementById('reset-btn');
+        const downloadButton = document.getElementById('download-btn');
+
+        function formatNumber(num) {
+            if (num >= 1000) {
+                return (num / 1000).toFixed(0) + 'K';
+            }
+            return num;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const profileUrl = profileUrlInput.value || 'https://abs.twimg.com/sticky/default_profile_images/default_profile_200x200.png';
+            const displayName = displayNameInput.value;
+            const username = `@${usernameInput.value}`;
+            const tweetText = tweetTextInput.value;
+            const retweets = formatNumber(retweetsInput.value);
+            const likes = formatNumber(likesInput.value);
+
+            previewAvatar.src = profileUrl;
+            previewDisplayName.textContent = displayName;
+            previewUsername.textContent = username;
+            previewContent.textContent = tweetText;
+            previewRetweets.textContent = `${retweets} Retweets`;
+            previewLikes.textContent = `${likes} Likes`;
+
+            tweetPreviewContainer.style.display = 'flex';
+            tweetPreviewContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+        
+        resetButton.addEventListener('click', () => {
+            form.reset();
+            tweetPreviewContainer.style.display = 'none';
+        });
+
+        downloadButton.addEventListener('click', () => {
+            const options = {
+                backgroundColor: null,
+                logging: false,
+                useCORS: true
+            };
+
+            html2canvas(tweetPreview, options).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'tweet-dibuat.png';
+                link.href = canvas.toDataURL('image/png');
+                
+                link.click();
+            });
+        });
+    </script>
+
+</body>
+</html>
